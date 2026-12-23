@@ -1,70 +1,48 @@
-// Renders the filter groups and the reset button. Keeps no selection state:
-// checked state is always set from the selection passed in (controlled style).
-// DOM nodes are built once and updated in place, so keyboard focus is never lost.
+export function renderFilterPanel(container, amenities, propertyTypes, onChange) {
+  container.replaceChildren();
 
-const built = new WeakMap();
+  const fields = [
+    { legend: 'Amenities', name: 'amenities', options: amenities },
+    { legend: 'Property Type', name: 'propertyTypes', options: propertyTypes }
+  ];
 
-function buildGroup(groupKey, legendText, options, handlers) {
-  const fieldset = document.createElement('fieldset');
-  fieldset.className = 'filter-group';
-  fieldset.dataset.group = groupKey;
-  const legend = document.createElement('legend');
-  legend.textContent = legendText;
-  fieldset.append(legend);
+  fields.forEach(({ legend, name, options }) => {
+    const fieldset = document.createElement('fieldset');
+    const legendElement = document.createElement('legend');
+    legendElement.textContent = legend;
+    fieldset.append(legendElement);
 
-  const inputs = new Map();
-  for (const opt of options) {
-    const label = document.createElement('label');
-    label.className = 'filter-option';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.name = groupKey;
-    input.value = opt.id;
-    input.addEventListener('change', () => handlers.current.onToggle(groupKey, opt.id, input.checked));
-    const text = document.createElement('span');
-    text.className = 'option-text';
-    text.textContent = opt.label;
-    label.append(input, text);
-    fieldset.append(label);
-    inputs.set(opt.id, { input, label });
-  }
-  return { fieldset, inputs };
+    options.forEach((option) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = name;
+      input.value = option;
+      label.append(input, document.createTextNode(option));
+      fieldset.append(label);
+    });
+
+    container.append(fieldset);
+  });
+
+  const resetButton = document.createElement('button');
+  resetButton.type = 'button';
+  resetButton.id = 'reset-filters';
+  resetButton.textContent = 'Reset filters';
+  container.append(resetButton);
+
+  container.addEventListener('change', (event) => {
+    if (event.target.matches('input[type="checkbox"]')) onChange(readSelections(container));
+  });
+  resetButton.addEventListener('click', () => {
+    container.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+    onChange({ selectedAmenities: [], selectedPropertyTypes: [] });
+  });
 }
 
-/**
- * @param {HTMLElement} container
- * @param {{amenities: ReadonlyArray<{id:string,label:string}>, propertyTypes: ReadonlyArray<{id:string,label:string}>}} options
- * @param {{amenities: Set<string>, propertyTypes: Set<string>}} selection
- * @param {{onToggle: (group: string, id: string, checked: boolean) => void, onReset: () => void}} handlers
- */
-export function renderFilterPanel(container, options, selection, handlers) {
-  let state = built.get(container);
-  if (!state) {
-    state = { handlers: { current: handlers }, groups: {} };
-    const defs = [
-      ['amenities', 'Amenities', options.amenities],
-      ['propertyTypes', 'Property Type', options.propertyTypes],
-    ];
-    for (const [key, legend, opts] of defs) {
-      const g = buildGroup(key, legend, opts, state.handlers);
-      state.groups[key] = g.inputs;
-      container.append(g.fieldset);
-    }
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'reset-button';
-    reset.textContent = 'Reset filters';
-    reset.addEventListener('click', () => state.handlers.current.onReset());
-    container.append(reset);
-    built.set(container, state);
-  }
-  state.handlers.current = handlers;
-
-  for (const key of Object.keys(state.groups)) {
-    for (const [id, { input, label }] of state.groups[key]) {
-      const checked = selection[key].has(id);
-      input.checked = checked;
-      label.classList.toggle('is-selected', checked);
-    }
-  }
+function readSelections(container) {
+  return {
+    selectedAmenities: [...container.querySelectorAll('input[name="amenities"]:checked')].map((input) => input.value),
+    selectedPropertyTypes: [...container.querySelectorAll('input[name="propertyTypes"]:checked')].map((input) => input.value)
+  };
 }

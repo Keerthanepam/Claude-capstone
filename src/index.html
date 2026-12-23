@@ -1,28 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'">
   <title>Accommodation Search</title>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="main.js"></script>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="page-header">
-    <h1>Accommodation Search</h1>
-  </header>
-  <main class="layout">
-    <section id="filter-area" class="filter-area" aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Filters</h2>
-      <!-- Filter groups and the reset button are rendered by ui/filterPanel.js -->
-    </section>
-    <section class="results-area" aria-labelledby="results-heading">
-      <h2 id="results-heading">Search results</h2>
-      <div id="status" class="status" aria-live="polite" aria-atomic="true"></div>
-      <ul id="results-list" class="results-list" aria-labelledby="results-heading"></ul>
-      <p id="empty-state" class="empty-state" hidden></p>
-    </section>
+  <main>
+    <h1>Find accommodations</h1>
+    <div class="search-layout">
+      <aside aria-label="Accommodation filters">
+        <h2>Filters</h2>
+        <div id="filter-panel"></div>
+      </aside>
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Results</h2>
+        <div id="results-list" aria-live="polite"></div>
+      </section>
+    </div>
   </main>
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
