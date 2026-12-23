@@ -1,15 +1,15 @@
 # Project Context
 
-- Project name: Accommodation Search – Amenity and Property Type Filters
-- Business domain: Travel / accommodation booking
-- Application objective: Let travelers filter accommodation search results by amenities and property type.
-- User story source: input/user_story.md
-- Functional scope: Amenity filter (Free Wi-Fi, Breakfast Included); Property Type filter (Hotel, Villa); multi-select; results update; clear/reset filters.
-- Non-functional scope: To be defined in Stage 1.
-- Programming language: TBD (from approved architecture)
-- Framework: TBD
-- Database: TBD
-- Testing tools: TBD
-- External integrations: None identified
-- Project constraints: Story refers to an "existing search page and filters", but the repository contains no application source code (greenfield).
-- Current SDLC stage: 8 – PR Preparation
+- Project name: Accommodation Search Amenity and Property Type Filters
+- Business domain: Travel accommodation search
+- Application objective: Allow travelers to narrow accommodation search results by amenities and property type.
+- User story source: `input/user_story.md`
+- Functional scope: Display amenity and property-type filter controls, support simultaneous multi-select filtering, update results immediately, and reset filters.
+- Non-functional scope: Browser usability and accessibility, responsive desktop/mobile behavior, maintainable browser-only code, and automated verification.
+- Programming language: Plain HTML, CSS, and JavaScript ES modules.
+- Framework: None; no runtime framework dependency.
+- Database: None; synthetic sample data held in memory.
+- Testing tools: Node.js `node:test` and Playwright Chromium.
+- External integrations: None.
+- Project constraints: Browser-only operation, no backend or network calls, synthetic sample data, and no runtime dependencies.
+- Current SDLC stage: COMPLETED — Stage 8 PR Preparation approved

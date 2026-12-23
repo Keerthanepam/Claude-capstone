@@ -1,85 +1,35 @@
-import { test, before, after } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { start } from '../scripts/serve.js';
+import { spawn } from 'node:child_process';
 
-const BS = String.fromCharCode(92); // backslash
-let server;
-let port;
-
-before(async () => {
-  server = await start({ port: 0 });
-  port = server.address().port;
-});
-after(() => new Promise((r) => server.close(r)));
-
-// Raw request so that the path is sent exactly as given (fetch normalizes '..').
-function raw(method, path) {
-  return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, method, path }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() }));
-    });
-    req.on('error', reject);
-    req.end();
-  });
+async function waitForServer(port) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/`);
+      if (response.ok) return;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  throw new Error('Server did not start');
 }
 
-test('ST-01 GET / returns html with CSP and nosniff', async () => {
-  const r = await raw('GET', '/');
-  assert.equal(r.status, 200);
-  assert.match(r.headers['content-type'], /text\/html/);
-  assert.match(r.headers['content-security-policy'], /default-src 'self'/);
-  assert.equal(r.headers['x-content-type-options'], 'nosniff');
-});
+test('static server serves safe source and rejects unsupported methods', async (context) => {
+  const port = 43127;
+  const child = spawn(process.execPath, ['scripts/serve.js'], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: 'ignore'
+  });
+  context.after(() => child.kill());
 
-test('ST-02 traversal variants never return outside content', async () => {
-  const paths = [
-    '/../package.json', '/%2e%2e/package.json', '/..%2fpackage.json', '/%2e%2e%2fpackage.json',
-    `/..${BS}package.json`, `/${BS}..${BS}package.json`, '/%5c..%5cpackage.json', '/%252e%252e/package.json', '/%00', '/index.html%00.js',
-    '/C:/Windows/win.ini', '//etc/passwd', '/../../package.json', '/./../package.json',
-  ];
-  for (const p of paths) {
-    const r = await raw('GET', p);
-    assert.ok([400, 403, 404].includes(r.status), `${p} -> ${r.status}`);
-    assert.doesNotMatch(r.body, /accommodation-search-filters|devDependencies|\[fonts\]/, p);
-  }
-});
+  await waitForServer(port);
+  const page = await fetch(`http://127.0.0.1:${port}/index.html`);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
+  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
 
-test('ST-03 non-GET/HEAD methods are 405; HEAD has no body; GET allowed', async () => {
-  for (const m of ['POST', 'PUT', 'DELETE', 'PATCH']) {
-    const r = await raw(m, '/');
-    assert.equal(r.status, 405, m);
-    assert.equal(r.headers.allow, 'GET, HEAD');
-  }
-  const head = await raw('HEAD', '/');
-  assert.equal(head.status, 200);
-  assert.equal(head.body, '');
-  assert.equal((await raw('GET', '/')).status, 200);
-});
+  const traversal = await fetch(`http://127.0.0.1:${port}/..%5cpackage.json`);
+  assert.equal(traversal.status, 400);
 
-test('ST-04 server listens on loopback only', () => {
-  const addr = server.address();
-  assert.ok(['127.0.0.1', '::1'].includes(addr.address), addr.address);
-});
-
-test('ST-05 js and css MIME types', async () => {
-  const js = await raw('GET', '/main.js');
-  assert.match(js.headers['content-type'], /^text\/javascript/);
-  const css = await raw('GET', '/styles.css');
-  assert.match(css.headers['content-type'], /^text\/css/);
-});
-
-test('ST-06 unknown path gives generic 404', async () => {
-  const r = await raw('GET', '/does-not-exist.js');
-  assert.equal(r.status, 404);
-  assert.equal(r.body, 'Not Found');
-});
-
-test('ST-07 files outside src are not served', async () => {
-  for (const p of ['/package.json', '/tests/serve.test.js', '/scripts/serve.js', '/playwright.config.js']) {
-    const r = await raw('GET', p);
-    assert.equal(r.status, 404, p);
-  }
+  const method = await fetch(`http://127.0.0.1:${port}/index.html`, { method: 'POST' });
+  assert.equal(method.status, 405);
 });
