@@ -1,7 +1,7 @@
 # Workflow Status
 
 - Project name: Accommodation Search Amenity and Property Type Filters
-- Current SDLC stage: 7 — Verification
+- Current SDLC stage: 8 — PR Preparation
 - Completed stages:
   - 1 — Requirements (APPROVED)
   - 2 — Architecture (APPROVED)
@@ -9,8 +9,10 @@
   - 4 — Implementation Planning (APPROVED)
   - 5 — Implementation (APPROVED)
   - 6 — Code Review (APPROVED)
-- Current responsible agent: Verification Agent
-- Approval status: AWAITING_APPROVAL
+  - 7 — Verification (APPROVED)
+  - 8 — PR Preparation (APPROVED)
+- Current responsible agent: SDLC Orchestrator
+- Approval status: COMPLETED
 - Generated deliverables:
   - `reports/project-context.md`
   - `reports/requirements.md`
@@ -19,8 +21,10 @@
   - `reports/impl-plan.md`
   - `reports/code-review.md`
   - `reports/verification-report.md`
+  - `reports/pr-description.md`
+  - `reports/CHANGELOG-entry.md`
   - Application and test source files
-- Pending tasks: Human review of `reports/verification-report.md`; then PR preparation.
-- Blockers: Stage 8 cannot begin until verification approval is recorded.
+- Pending tasks: None in this local SDLC workflow.
+- Blockers: None.
 - Known issues:
   - Firefox, WebKit, real devices, contrast measurement, and real screen-reader behavior remain unexecuted.
